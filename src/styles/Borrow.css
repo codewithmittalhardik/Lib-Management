@@ -1,0 +1,18 @@
+.borrow-layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .borrow-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.borrow-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

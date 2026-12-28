@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, CheckCircle2, Library, Moon, Sun } from "lucide-react";
+import { AlertCircle, CheckCircle2, Library } from "lucide-react";
 import api from "../services/api";
-import { useTheme } from "../utils/theme";
 import "../styles/AuthPages.css";
 
 function ForgotPassword() {
@@ -10,8 +9,6 @@ function ForgotPassword() {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
-
-    const { theme, toggleTheme } = useTheme();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -43,21 +40,8 @@ function ForgotPassword() {
                     <span className="brand-mark" aria-hidden="true">
                         <Library size={16} strokeWidth={1.5} />
                     </span>
-                    <span className="brand-name">Folio</span>
+                    <span className="brand-name">Library Management</span>
                 </div>
-
-                <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={toggleTheme}
-                    aria-label="Toggle color theme"
-                >
-                    {theme === "dark" ? (
-                        <Sun size={16} strokeWidth={1.5} />
-                    ) : (
-                        <Moon size={16} strokeWidth={1.5} />
-                    )}
-                </button>
             </header>
 
             <main className="auth-center">

@@ -1,28 +1,84 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-    Activity,
     AlertCircle,
-    ArrowRight,
+    BookCheck,
     BookOpen,
+    Library,
     Loader2,
+    Plus,
     Repeat,
-    User,
 } from "lucide-react";
 import api from "../services/api";
-import { formatDate } from "../utils/format";
+import {
+    ActiveLoansHighlightCard,
+    BarActivityChart,
+    DonutSplitChart,
+    KpiCard,
+    RankedBooksCard,
+} from "../components/AnalyticsWidgets";
+import { formatDate, formatPrice } from "../utils/format";
 import "../styles/Dashboard.css";
+
+function buildWeekdayBars(records) {
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const counts = new Array(7).fill(0);
+
+    records.forEach((r) => {
+        if (!r.borrow_date) return;
+        const d = new Date(r.borrow_date);
+        if (Number.isNaN(d.getTime())) return;
+        const idx = (d.getDay() + 6) % 7;
+        counts[idx] += 1;
+    });
+
+    const max = Math.max(...counts, 0);
+    return days.map((label, idx) => ({
+        label,
+        value: counts[idx],
+        isPeak: max > 0 && counts[idx] === max,
+    }));
+}
+
+function buildMonthBars(records) {
+    const map = new Map();
+    records.forEach((r) => {
+        if (!r.borrow_date) return;
+        const key = String(r.borrow_date).slice(0, 7);
+        map.set(key, (map.get(key) || 0) + 1);
+    });
+
+    if (map.size === 0) {
+        return [
+            { label: "Jan", value: 0, isPeak: false },
+            { label: "Feb", value: 0, isPeak: false },
+            { label: "Mar", value: 0, isPeak: false },
+            { label: "Apr", value: 0, isPeak: false },
+            { label: "May", value: 0, isPeak: false },
+            { label: "Jun", value: 0, isPeak: false },
+        ];
+    }
+
+    const entries = Array.from(map.entries()).slice(-6);
+    const max = Math.max(...entries.map(([, v]) => v), 0);
+
+    return entries.map(([label, value]) => ({
+        label,
+        value,
+        isPeak: max > 0 && value === max,
+    }));
+}
 
 function Dashboard() {
     const [total, setTotal] = useState(0);
     const [available, setAvailable] = useState(0);
     const [borrowed, setBorrowed] = useState(0);
-    const [recentRecords, setRecentRecords] = useState([]);
+    const [booksList, setBooksList] = useState([]);
+    const [records, setRecords] = useState([]);
     const [user, setUser] = useState(null);
+    const [chartMode, setChartMode] = useState("week");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
-
-    const isStaff = localStorage.getItem("is_staff") === "true";
 
     useEffect(() => {
         let active = true;
@@ -38,15 +94,24 @@ function Dashboard() {
 
                 if (!active) return;
 
-                const books = res[0].data;
-                const avail = res[1].data;
-                const bor = res[2].data;
-                const borrowList = Array.isArray(bor) ? bor : bor.results || [];
+                const booksData = res[0].data;
+                const availData = res[1].data;
+                const borData = res[2].data;
 
-                setTotal(books.count ?? books.length ?? books.results?.length ?? 0);
-                setAvailable(avail.count ?? avail.length ?? avail.results?.length ?? 0);
-                setBorrowed(bor.count ?? bor.length ?? borrowList.length ?? 0);
-                setRecentRecords(borrowList.slice(0, 6));
+                const allBooks = Array.isArray(booksData)
+                    ? booksData
+                    : booksData.results || [];
+                const borrowList = Array.isArray(borData)
+                    ? borData
+                    : borData.results || [];
+
+                setTotal(booksData.count ?? allBooks.length ?? 0);
+                setAvailable(
+                    availData.count ?? availData.length ?? availData.results?.length ?? 0
+                );
+                setBorrowed(borData.count ?? borrowList.length ?? 0);
+                setBooksList(allBooks.slice(0, 5));
+                setRecords(borrowList);
                 setUser(res[3].data);
             } catch {
                 if (!active) return;
@@ -62,26 +127,56 @@ function Dashboard() {
         };
     }, []);
 
+    const bars = useMemo(
+        () => (chartMode === "week" ? buildWeekdayBars(records) : buildMonthBars(records)),
+        [chartMode, records]
+    );
+
     if (loading) {
         return (
             <div className="page-container">
                 <div className="loading-state">
-                    <Loader2 size={16} strokeWidth={1.5} className="spin" />
-                    <span>Loading workspace...</span>
+                    <Loader2 size={16} strokeWidth={1.75} className="spin" />
+                    <span>Loading library overview...</span>
                 </div>
             </div>
         );
     }
 
     const username = user?.user?.username || "Member";
+    const activeLoans = records.filter((r) => r.status === "borrowed");
+    const returnedLoans = records.filter((r) => r.status === "returned");
+    const unavailableCount = Math.max(total - available, 0);
+    const availRatio = total > 0 ? Math.round((available / total) * 100) : 0;
+
+    const nextDue = activeLoans
+        .map((r) => r.due_date)
+        .filter(Boolean)
+        .sort()[0];
+
+    const peakBar = bars.reduce(
+        (best, b) => (b.value > best.value ? b : best),
+        { label: "—", value: 0 }
+    );
+
+    const rankedBooks = booksList.map((book) => ({
+        id: book.id,
+        title: book.title,
+        subtitle: book.author,
+        image: book.image || book.cover || book.cover_image,
+        tag: book.is_available ? "Available" : "Borrowed",
+        metric: Number(book.price) || 1,
+        displayMetric: formatPrice(book.price),
+    }));
 
     return (
         <div className="page-container">
             <header className="page-header">
                 <div>
-                    <h1 className="page-title">Overview</h1>
+                    <h1 className="page-title">Library Overview</h1>
                     <p className="page-subtitle">
-                        Signed in as <span className="mono">{username}</span>
+                        Signed in as <span className="mono">{username}</span> ·{" "}
+                        <span className="mono">{available}</span> books available to borrow
                     </p>
                 </div>
 
@@ -90,7 +185,8 @@ function Dashboard() {
                         Browse catalog
                     </Link>
                     <Link to="/borrow" className="btn btn-primary">
-                        Issue loan
+                        <Plus size={15} strokeWidth={2} />
+                        <span>Borrow book</span>
                     </Link>
                 </div>
             </header>
@@ -98,156 +194,103 @@ function Dashboard() {
             {error && (
                 <div className="banner banner-error">
                     <span className="banner-content">
-                        <AlertCircle size={16} strokeWidth={1.5} />
+                        <AlertCircle size={16} strokeWidth={1.75} />
                         {error}
                     </span>
                 </div>
             )}
 
             <section className="stat-grid" aria-label="Library metrics">
-                <div className="stat-card">
-                    <span className="stat-label">Total titles</span>
-                    <span className="stat-value">{total}</span>
-                    <span className="stat-meta">Catalog inventory</span>
-                </div>
+                <KpiCard
+                    featured
+                    icon={Repeat}
+                    badge={`${activeLoans.length} active`}
+                    label="Borrowed Books"
+                    value={activeLoans.length}
+                    sub="Currently borrowed"
+                    points={[2, 4, 3, 5, 4, 6, Math.max(activeLoans.length, 2)]}
+                />
 
-                <div className="stat-card">
-                    <span className="stat-label">Available now</span>
-                    <span className="stat-value is-accent">{available}</span>
-                    <span className="stat-meta">Ready for circulation</span>
-                </div>
+                <KpiCard
+                    icon={BookOpen}
+                    badge={`${availRatio}% ready`}
+                    badgeTone="positive"
+                    label="Available Books"
+                    value={available}
+                    sub="Ready to borrow"
+                    sparkColor="blue"
+                    points={[3, 4, 5, 4, 6, 7, Math.max(available, 3)]}
+                />
 
-                <div className="stat-card">
-                    <span className="stat-label">Borrow records</span>
-                    <span className="stat-value">{borrowed}</span>
-                    <span className="stat-meta">Associated with account</span>
-                </div>
+                <KpiCard
+                    icon={Library}
+                    badge="Catalog"
+                    badgeTone="neutral"
+                    label="Total Collection"
+                    value={total}
+                    sub="Indexed titles"
+                    sparkColor="amber"
+                    points={[4, 5, 5, 6, 6, 7, Math.max(total, 4)]}
+                />
+
+                <KpiCard
+                    icon={BookCheck}
+                    badge={`${borrowed} total`}
+                    badgeTone="positive"
+                    label="Returned Books"
+                    value={returnedLoans.length}
+                    sub="Completed returns"
+                    sparkColor="violet"
+                    points={[1, 2, 3, 4, 4, 5, Math.max(returnedLoans.length, 2)]}
+                />
             </section>
 
-            <section className="dashboard-grid">
-                <div className="table-card">
-                    <div
-                        className="section-header-row"
-                        style={{ padding: "16px 16px 12px", marginBottom: 0 }}
-                    >
-                        <h2 className="section-heading" style={{ marginBottom: 0 }}>
-                            Recent circulation
-                        </h2>
-                        <Link to="/borrow" className="btn btn-ghost btn-sm">
-                            View all
-                        </Link>
-                    </div>
+            <section className="dashboard-main-grid">
+                <BarActivityChart
+                    title="Borrowing Activity"
+                    subtitle={`Across ${records.length} borrow records`}
+                    peakLabel={
+                        peakBar.value > 0
+                            ? `Peak: ${peakBar.label} (${peakBar.value})`
+                            : "No borrows yet"
+                    }
+                    bars={bars}
+                    mode={chartMode}
+                    onModeChange={setChartMode}
+                />
 
-                    <div className="table-scroll">
-                        <table className="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Record</th>
-                                    <th>Title</th>
-                                    <th>Borrowed</th>
-                                    <th>Due</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recentRecords.length === 0 ? (
-                                    <tr>
-                                        <td colSpan="5" className="table-empty">
-                                            No borrowing records yet
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    recentRecords.map((r) => (
-                                        <tr key={r.id}>
-                                            <td className="cell-mono">#{r.id}</td>
-                                            <td>{r.book_title || `Book #${r.book}`}</td>
-                                            <td className="cell-mono">{formatDate(r.borrow_date)}</td>
-                                            <td className="cell-mono">{formatDate(r.due_date)}</td>
-                                            <td>
-                                                <span
-                                                    className={`badge ${
-                                                        r.status === "returned"
-                                                            ? "badge-positive"
-                                                            : "badge-warning"
-                                                    }`}
-                                                >
-                                                    <span className="badge-dot" />
-                                                    {r.status === "returned"
-                                                        ? "Returned"
-                                                        : "Borrowed"}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <DonutSplitChart
+                    title="Collection Status"
+                    subtitle="Book & borrow status"
+                    badge={`${availRatio}% available`}
+                    centerLabel="Total Titles"
+                    centerValue={total}
+                    segments={[
+                        { label: "Available", value: available, color: "#587897" },
+                        { label: "Borrowed", value: unavailableCount, color: "#0ea5e9" },
+                        { label: "Returned Books", value: returnedLoans.length, color: "#6366f1" },
+                    ]}
+                />
+            </section>
 
-                <aside className="surface-card">
-                    <h2 className="section-heading">Quick navigation</h2>
+            <section className="dashboard-main-grid" style={{ marginBottom: 0 }}>
+                <RankedBooksCard
+                    title="Catalog Highlights"
+                    subtitle="Titles indexed in the collection"
+                    linkTo="/books"
+                    linkLabel="View all"
+                    items={rankedBooks}
+                />
 
-                    <div className="quick-links-list">
-                        <Link to="/books" className="quick-link-row">
-                            <div className="quick-link-left">
-                                <BookOpen size={16} strokeWidth={1.5} />
-                                <div>
-                                    <div className="quick-link-title">Catalog</div>
-                                    <div className="quick-link-meta">
-                                        Search, filter, and inspect books
-                                    </div>
-                                </div>
-                            </div>
-                            <ArrowRight size={15} strokeWidth={1.5} className="quick-link-arrow" />
-                        </Link>
-
-                        <Link to="/borrow" className="quick-link-row">
-                            <div className="quick-link-left">
-                                <Repeat size={16} strokeWidth={1.5} />
-                                <div>
-                                    <div className="quick-link-title">Circulation</div>
-                                    <div className="quick-link-meta">
-                                        Borrow titles and log returns
-                                    </div>
-                                </div>
-                            </div>
-                            <ArrowRight size={15} strokeWidth={1.5} className="quick-link-arrow" />
-                        </Link>
-
-                        <Link to="/profile" className="quick-link-row">
-                            <div className="quick-link-left">
-                                <User size={16} strokeWidth={1.5} />
-                                <div>
-                                    <div className="quick-link-title">Profile</div>
-                                    <div className="quick-link-meta">
-                                        Contact details and avatar
-                                    </div>
-                                </div>
-                            </div>
-                            <ArrowRight size={15} strokeWidth={1.5} className="quick-link-arrow" />
-                        </Link>
-
-                        {isStaff && (
-                            <Link to="/admin" className="quick-link-row">
-                                <div className="quick-link-left">
-                                    <Activity size={16} strokeWidth={1.5} />
-                                    <div>
-                                        <div className="quick-link-title">Admin console</div>
-                                        <div className="quick-link-meta">
-                                            Telemetry, users, and inventory
-                                        </div>
-                                    </div>
-                                </div>
-                                <ArrowRight
-                                    size={15}
-                                    strokeWidth={1.5}
-                                    className="quick-link-arrow"
-                                />
-                            </Link>
-                        )}
-                    </div>
-                </aside>
+                <ActiveLoansHighlightCard
+                    title="Borrowed Books"
+                    subtitle={`${activeLoans.length} currently borrowed`}
+                    activeCount={activeLoans.length}
+                    totalCount={records.length}
+                    nextDue={nextDue ? formatDate(nextDue) : ""}
+                    linkTo="/borrow"
+                    linkLabel="Manage borrowed books"
+                />
             </section>
         </div>
     );

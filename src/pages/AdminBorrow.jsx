@@ -154,7 +154,7 @@ function AdminBorrow() {
             <div className="page-container">
                 <div className="loading-state">
                     <Loader2 size={16} strokeWidth={1.5} className="spin" />
-                    <span>Loading loan ledger...</span>
+                    <span>Loading borrow records...</span>
                 </div>
             </div>
         );
@@ -164,7 +164,7 @@ function AdminBorrow() {
         <div className="page-container">
             <header className="page-header">
                 <div>
-                    <h1 className="page-title">Loan ledger</h1>
+                    <h1 className="page-title">Borrow Records</h1>
                     <p className="page-subtitle">
                         <span className="mono">{filteredRecords.length}</span> records matching filter
                     </p>

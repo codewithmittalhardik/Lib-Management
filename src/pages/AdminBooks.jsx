@@ -1,17 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     AlertCircle,
     CheckCircle2,
     Download,
+    Image as ImageIcon,
     Loader2,
     Pencil,
     Plus,
     Trash2,
+    Upload,
     X,
 } from "lucide-react";
 import api from "../services/api";
+import BookCover from "../components/BookCover";
 import ConfirmDialog from "../components/ConfirmDialog";
-import { formatApiError, formatPrice } from "../utils/format";
+import { formatApiError, formatPrice, resolveMediaUrl } from "../utils/format";
 import "../styles/Admin.css";
 
 function AdminBooks() {
@@ -20,6 +23,9 @@ function AdminBooks() {
     const [desc, setDesc] = useState("");
     const [price, setPrice] = useState("");
     const [date, setDate] = useState("");
+    const [coverFile, setCoverFile] = useState(null);
+    const [coverPreview, setCoverPreview] = useState("");
+    const [removeCover, setRemoveCover] = useState(false);
 
     const [books, setBooks] = useState([]);
     const [error, setError] = useState("");
@@ -31,6 +37,7 @@ function AdminBooks() {
 
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const coverInputRef = useRef(null);
 
     const getBooks = useCallback(async () => {
         try {
@@ -60,7 +67,27 @@ function AdminBooks() {
         setDesc("");
         setPrice("");
         setDate("");
+        setCoverFile(null);
+        setCoverPreview("");
+        setRemoveCover(false);
+        if (coverInputRef.current) coverInputRef.current.value = "";
         setShowForm(false);
+    };
+
+    const handleCoverChange = (e) => {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            setCoverFile(file);
+            setCoverPreview(URL.createObjectURL(file));
+            setRemoveCover(false);
+        }
+    };
+
+    const handleClearCover = () => {
+        setCoverFile(null);
+        setCoverPreview("");
+        setRemoveCover(Boolean(editId));
+        if (coverInputRef.current) coverInputRef.current.value = "";
     };
 
     const handleSubmit = async (e) => {
@@ -69,13 +96,26 @@ function AdminBooks() {
         setMessage("");
         setSaving(true);
 
-        const payload = {
-            title,
-            author,
-            description: desc,
-            price,
-            published_date: date,
-        };
+        let payload;
+        if (coverFile instanceof File) {
+            const data = new FormData();
+            data.append("title", title);
+            data.append("author", author);
+            data.append("description", desc);
+            data.append("price", price);
+            data.append("published_date", date);
+            data.append("image", coverFile);
+            payload = data;
+        } else {
+            payload = {
+                title,
+                author,
+                description: desc,
+                price,
+                published_date: date,
+                ...(editId && removeCover ? { image: null } : {}),
+            };
+        }
 
         try {
             if (editId) {
@@ -107,6 +147,9 @@ function AdminBooks() {
         setDesc(b.description || "");
         setPrice(b.price ?? "");
         setDate(b.published_date || "");
+        setCoverFile(null);
+        setCoverPreview(resolveMediaUrl(b.image || b.cover || b.cover_image));
+        setRemoveCover(false);
         setShowForm(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -229,6 +272,10 @@ function AdminBooks() {
                                 setDesc("");
                                 setPrice("");
                                 setDate("");
+                                setCoverFile(null);
+                                setCoverPreview("");
+                                setRemoveCover(false);
+                                if (coverInputRef.current) coverInputRef.current.value = "";
                                 setShowForm(true);
                             }
                         }}
@@ -339,6 +386,50 @@ function AdminBooks() {
                         </div>
 
                         <div className="field admin-form-full">
+                            <label className="field-label">Book cover image</label>
+                            <div className="book-cover-upload-row">
+                                {coverPreview ? (
+                                    <img
+                                        src={coverPreview}
+                                        alt="Cover preview"
+                                        className="book-cover-preview"
+                                    />
+                                ) : (
+                                    <span className="book-cover-placeholder" aria-hidden="true">
+                                        <ImageIcon size={18} strokeWidth={1.5} />
+                                    </span>
+                                )}
+
+                                <div className="book-cover-upload-actions">
+                                    <label className="btn btn-secondary btn-sm profile-upload-btn">
+                                        <Upload size={14} strokeWidth={1.5} />
+                                        <span>
+                                            {coverFile ? coverFile.name : "Choose image"}
+                                        </span>
+                                        <input
+                                            ref={coverInputRef}
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={handleCoverChange}
+                                            hidden
+                                        />
+                                    </label>
+
+                                    {coverPreview && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-danger btn-sm"
+                                            onClick={handleClearCover}
+                                        >
+                                            <Trash2 size={14} strokeWidth={1.5} />
+                                            <span>Remove</span>
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="field admin-form-full">
                             <label className="field-label" htmlFor="adm-desc">
                                 Description
                             </label>
@@ -398,10 +489,20 @@ function AdminBooks() {
                                     </td>
                                 </tr>
                             ) : (
-                                books.map((b) => (
+                                books.map((b, idx) => (
                                     <tr key={b.id}>
                                         <td className="cell-mono">#{b.id}</td>
-                                        <td>{b.title}</td>
+                                        <td>
+                                            <div className="admin-book-cell">
+                                                <BookCover
+                                                    src={b.image || b.cover || b.cover_image}
+                                                    title={b.title}
+                                                    index={idx}
+                                                    className="admin-book-thumb"
+                                                />
+                                                <span>{b.title}</span>
+                                            </div>
+                                        </td>
                                         <td className="cell-muted">{b.author}</td>
                                         <td className="cell-num">{formatPrice(b.price)}</td>
                                         <td>

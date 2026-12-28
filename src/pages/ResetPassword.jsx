@@ -1,15 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, CheckCircle2, Library, Moon, Sun } from "lucide-react";
+import { AlertCircle, CheckCircle2, Library } from "lucide-react";
 import api from "../services/api";
-import { useTheme } from "../utils/theme";
 import { formatApiError } from "../utils/format";
 import "../styles/AuthPages.css";
 
 function ResetPassword() {
     const [params] = useSearchParams();
     const navigate = useNavigate();
-    const { theme, toggleTheme } = useTheme();
 
     const [form, setForm] = useState({
         uid: params.get("uid") || "",
@@ -64,21 +62,8 @@ function ResetPassword() {
                     <span className="brand-mark" aria-hidden="true">
                         <Library size={16} strokeWidth={1.5} />
                     </span>
-                    <span className="brand-name">Folio</span>
+                    <span className="brand-name">Library Management</span>
                 </div>
-
-                <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={toggleTheme}
-                    aria-label="Toggle color theme"
-                >
-                    {theme === "dark" ? (
-                        <Sun size={16} strokeWidth={1.5} />
-                    ) : (
-                        <Moon size={16} strokeWidth={1.5} />
-                    )}
-                </button>
             </header>
 
             <main className="auth-center">

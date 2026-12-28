@@ -6,14 +6,27 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import { formatApiError, formatDate } from "../utils/format";
 import "../styles/Borrow.css";
 
-const TODAY_ISO = new Date().toISOString().split("T")[0];
+function toLocalIsoDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+const NOW_DATE = new Date();
+const TEN_DAYS_DATE = new Date(NOW_DATE);
+TEN_DAYS_DATE.setDate(NOW_DATE.getDate() + 10);
+
+const TODAY_ISO = toLocalIsoDate(NOW_DATE);
+const TEN_DAYS_ISO = toLocalIsoDate(TEN_DAYS_DATE);
 
 function Borrow() {
+    const isStaff = localStorage.getItem("is_staff") === "true";
     const [searchParams] = useSearchParams();
     const [books, setBooks] = useState([]);
     const [records, setRecords] = useState([]);
     const [bookId, setBookId] = useState(() => searchParams.get("book") || "");
-    const [dueDate, setDueDate] = useState("");
+    const [dueDate, setDueDate] = useState(TEN_DAYS_ISO);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
@@ -53,12 +66,12 @@ function Borrow() {
         try {
             await api.post("borrow/", {
                 book: bookId,
-                due_date: dueDate,
+                due_date: isStaff ? dueDate : TEN_DAYS_ISO,
             });
 
-            setMessage("Loan issued");
+            setMessage("Book borrowed");
             setBookId("");
-            setDueDate("");
+            setDueDate(TEN_DAYS_ISO);
             await getData();
         } catch (err) {
             setError(formatApiError(err, "Unable to borrow book"));
@@ -94,15 +107,15 @@ function Borrow() {
         <div className="page-container">
             <header className="page-header">
                 <div>
-                    <h1 className="page-title">Circulation</h1>
+                    <h1 className="page-title">Borrowed Books</h1>
                     <p className="page-subtitle">
-                        Issue available titles and manage active loans
+                        Borrow available books and manage returns
                     </p>
                 </div>
 
                 <div className="page-actions">
                     <span className="badge badge-accent mono">
-                        {activeCount} active {activeCount === 1 ? "loan" : "loans"}
+                        {activeCount} currently borrowed
                     </span>
                 </div>
             </header>
@@ -128,7 +141,7 @@ function Borrow() {
             <div className="borrow-layout">
                 <form className="surface-card borrow-form-stack" onSubmit={handleBorrow}>
                     <h2 className="section-heading" style={{ marginBottom: 0 }}>
-                        Issue a book
+                        Borrow a book
                     </h2>
 
                     <div className="field">
@@ -159,11 +172,17 @@ function Borrow() {
                             id="borrow-due"
                             className="input mono"
                             type="date"
-                            value={dueDate}
+                            value={isStaff ? dueDate : TEN_DAYS_ISO}
                             onChange={(e) => setDueDate(e.target.value)}
                             min={minDueDate}
+                            readOnly={!isStaff}
                             required
                         />
+                        <span className="section-caption">
+                            {isStaff
+                                ? "Defaults to 10 days from today"
+                                : "Standard 10-day borrowing period"}
+                        </span>
                     </div>
 
                     <button
@@ -181,7 +200,7 @@ function Borrow() {
                         style={{ padding: "16px 16px 12px", marginBottom: 0 }}
                     >
                         <h2 className="section-heading" style={{ marginBottom: 0 }}>
-                            Borrowing ledger
+                            Borrow history
                         </h2>
                         <span className="mono" style={{ fontSize: "12px", color: "var(--text-muted)" }}>
                             {records.length} total

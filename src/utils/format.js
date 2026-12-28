@@ -46,3 +46,56 @@ export function formatPrice(value) {
     if (Number.isNaN(num)) return "₹0.00";
     return `₹${num.toFixed(2)}`;
 }
+
+function getApiOrigin() {
+    const raw = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/";
+    try {
+        return new URL(raw).origin;
+    } catch {
+        return "http://127.0.0.1:8000";
+    }
+}
+
+export function resolveMediaUrl(url) {
+    if (!url || typeof url !== "string") return "";
+    if (
+        url.startsWith("http://") ||
+        url.startsWith("https://") ||
+        url.startsWith("blob:") ||
+        url.startsWith("data:")
+    ) {
+        return url;
+    }
+    const clean = url.startsWith("/") ? url : `/${url}`;
+    return `${getApiOrigin()}${clean}`;
+}
+
+export function extractProfileIdentity(data) {
+    const userObj = data?.user && typeof data.user === "object" ? data.user : null;
+    const userStr = typeof data?.user === "string" ? data.user : "";
+
+    const first = userObj?.first_name || data?.first_name || "";
+    const last = userObj?.last_name || data?.last_name || "";
+    const fullName = [first, last].filter(Boolean).join(" ").trim();
+
+    const username = userObj?.username || data?.username || userStr || "";
+    const email = userObj?.email || data?.email || "";
+    const displayName = username || fullName || "Student";
+
+    return { displayName, username, email };
+}
+
+export function getStudentUniqueId(data) {
+    if (data?.student_id) return String(data.student_id);
+
+    const numericId =
+        (data?.user && typeof data.user === "object" ? data.user.id : null) ??
+        (typeof data?.user === "number" ? data.user : null) ??
+        data?.id;
+
+    if (numericId != null) {
+        return `STU-${String(numericId).padStart(5, "0")}`;
+    }
+
+    return "—";
+}

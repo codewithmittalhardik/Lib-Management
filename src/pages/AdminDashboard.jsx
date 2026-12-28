@@ -36,24 +36,24 @@ function AdminDashboard() {
         <div className="page-container">
             <header className="page-header">
                 <div>
-                    <h1 className="page-title">Telemetry</h1>
+                    <h1 className="page-title">Reports & Telemetry</h1>
                     <p className="page-subtitle">
-                        System-wide catalog capacity, circulation ratio, and audit logs
+                        Circulation analytics, collection capacity, and member activity
                     </p>
                 </div>
 
                 <div className="page-actions">
                     <Link to="/admin/users" className="btn btn-secondary">
-                        <Users size={15} strokeWidth={1.5} />
-                        <span>Users</span>
+                        <Users size={15} strokeWidth={1.75} />
+                        <span>Members</span>
                     </Link>
                     <Link to="/admin/books" className="btn btn-secondary">
-                        <BookMarked size={15} strokeWidth={1.5} />
+                        <BookMarked size={15} strokeWidth={1.75} />
                         <span>Inventory</span>
                     </Link>
                     <Link to="/admin/borrow" className="btn btn-primary">
-                        <Library size={15} strokeWidth={1.5} />
-                        <span>Loan ledger</span>
+                        <Library size={15} strokeWidth={1.75} />
+                        <span>Borrow Records</span>
                     </Link>
                 </div>
             </header>
@@ -63,7 +63,7 @@ function AdminDashboard() {
             {error && (
                 <div className="banner banner-error">
                     <span className="banner-content">
-                        <AlertCircle size={16} strokeWidth={1.5} />
+                        <AlertCircle size={16} strokeWidth={1.75} />
                         {error}
                     </span>
                 </div>
@@ -71,12 +71,15 @@ function AdminDashboard() {
 
             <div className="table-card">
                 <div className="card-header-bar">
-                    <h2 className="section-heading" style={{ marginBottom: 0 }}>
-                        All borrowing records
-                    </h2>
-                    <span className="mono" style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-                        {records.length} entries
-                    </span>
+                    <div>
+                        <h2 className="section-heading" style={{ marginBottom: 0 }}>
+                            All borrowing records
+                        </h2>
+                        <p className="section-caption">
+                            Complete audit log across all members
+                        </p>
+                    </div>
+                    <span className="kbd mono">{records.length} entries</span>
                 </div>
 
                 <div className="table-scroll">

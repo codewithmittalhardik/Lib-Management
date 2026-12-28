@@ -231,3 +231,23 @@
   padding-top: 16px;
   border-top: 1px solid var(--border);
 }
+
+.admin-book-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-book-thumb {
+  width: 32px;
+  height: 42px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}

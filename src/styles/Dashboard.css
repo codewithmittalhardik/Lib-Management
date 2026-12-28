@@ -1,63 +1,408 @@
-.dashboard-grid {
+.dashboard-main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
   gap: 16px;
-  align-items: start;
+  margin-bottom: 20px;
 }
 
-@media (max-width: 960px) {
-  .dashboard-grid {
+@media (max-width: 1080px) {
+  .dashboard-main-grid {
     grid-template-columns: 1fr;
   }
 }
 
-.quick-links-list {
+.chart-panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 18px;
 }
 
-.quick-link-row {
+.chart-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.chart-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.peak-chip {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.segmented-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+}
+
+.segmented-tab {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.segmented-tab.is-active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+/* Vertical rounded-top bar chart */
+.bar-chart-area {
+  position: relative;
+  height: 220px;
+  padding-left: 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.bar-grid-lines {
+  position: absolute;
+  inset: 0 0 24px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.bar-grid-line {
+  width: 100%;
+  border-top: 1px dashed var(--border);
+  position: relative;
+}
+
+.bar-grid-tick {
+  position: absolute;
+  left: 0;
+  top: -8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.bar-columns {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+  height: 100%;
+  align-items: end;
+}
+
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+
+.bar-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.bar-fill {
+  width: min(32px, 100%);
+  border-radius: 8px 8px 2px 2px;
+  background: linear-gradient(180deg, #9fb8cf 0%, rgba(159, 184, 207, 0.22) 100%);
+  transition: height 320ms var(--ease);
+}
+
+.bar-fill.is-peak {
+  background: linear-gradient(180deg, #587897 0%, rgba(88, 120, 151, 0.38) 100%);
+}
+
+.bar-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  height: 16px;
+  line-height: 16px;
+}
+
+/* Donut chart panel */
+.donut-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.donut-wrap {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut-center-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.donut-center-value {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.donut-legend-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  text-decoration: none;
-  color: var(--text-primary);
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease);
 }
 
-.quick-link-row:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
-}
-
-.quick-link-left {
+.donut-legend-left {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.quick-link-left svg {
-  color: var(--text-muted);
+.donut-swatch-bar {
+  width: 4px;
+  height: 24px;
+  border-radius: 4px;
+  flex-shrink: 0;
 }
 
-.quick-link-title {
+.donut-legend-title {
   font-size: 13px;
   font-weight: 500;
+  color: var(--text-primary);
 }
 
-.quick-link-meta {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.quick-link-arrow {
+.donut-legend-pct {
+  font-size: 11px;
   color: var(--text-muted);
+}
+
+.donut-legend-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Ranked books list */
+.view-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.view-all-link:hover {
+  text-decoration: underline;
+}
+
+.ranked-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ranked-row {
+  display: grid;
+  grid-template-columns: 24px 28px minmax(110px, 1.4fr) auto minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .ranked-row {
+    grid-template-columns: 24px 28px minmax(0, 1fr) auto;
+  }
+
+  .ranked-tag,
+  .ranked-bar-wrap {
+    display: none;
+  }
+}
+
+.ranked-index {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.book-cover-swatch {
+  width: 28px;
+  height: 36px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.ranked-info {
+  min-width: 0;
+}
+
+.ranked-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ranked-author {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ranked-tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.ranked-bar-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.ranked-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+  overflow: hidden;
+}
+
+.ranked-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.ranked-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+/* Highlight card (bottom right) */
+.highlight-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.highlight-gradient-box {
+  background: var(--accent-gradient);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  color: #ffffff;
+  box-shadow: var(--accent-shadow);
+}
+
+.highlight-box-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.highlight-box-value {
+  margin-top: 4px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.highlight-progress-track {
+  margin-top: 14px;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.highlight-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+}
+
+.highlight-box-foot {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.88);
 }

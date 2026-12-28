@@ -1,18 +1,26 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
     AlertCircle,
     Eye,
+    Image as ImageIcon,
     Pencil,
     Plus,
     Repeat,
     Search,
     Trash2,
+    Upload,
     X,
 } from "lucide-react";
 import api from "../services/api";
+import BookCover from "../components/BookCover";
 import ConfirmDialog from "../components/ConfirmDialog";
-import { formatApiError, formatDate, formatPrice } from "../utils/format";
+import {
+    formatApiError,
+    formatDate,
+    formatPrice,
+    resolveMediaUrl,
+} from "../utils/format";
 import "../styles/Books.css";
 
 const EMPTY_FORM = {
@@ -26,15 +34,21 @@ const EMPTY_FORM = {
 
 function Books() {
     const isStaff = localStorage.getItem("is_staff") === "true";
+    const [searchParams] = useSearchParams();
+    const urlSearch = searchParams.get("search") || "";
 
     const [books, setBooks] = useState([]);
     const [form, setForm] = useState(EMPTY_FORM);
+    const [coverFile, setCoverFile] = useState(null);
+    const [coverPreview, setCoverPreview] = useState("");
+    const [removeCover, setRemoveCover] = useState(false);
     const [showForm, setShowForm] = useState(false);
     const [editId, setEditId] = useState(null);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const coverInputRef = useRef(null);
 
-    const [search, setSearch] = useState("");
+    const [search, setSearch] = useState(urlSearch);
     const [available, setAvailable] = useState("all");
     const [ordering, setOrdering] = useState("");
     const [page, setPage] = useState(1);
@@ -85,6 +99,11 @@ function Books() {
     }, [page, search, available, ordering]);
 
     useEffect(() => {
+        setSearch(urlSearch);
+        setPage(1);
+    }, [urlSearch]);
+
+    useEffect(() => {
         getBooks();
     }, [getBooks]);
 
@@ -97,20 +116,62 @@ function Books() {
         });
     };
 
+    const handleCoverChange = (e) => {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            setCoverFile(file);
+            setCoverPreview(URL.createObjectURL(file));
+            setRemoveCover(false);
+        }
+    };
+
+    const handleClearCover = () => {
+        setCoverFile(null);
+        setCoverPreview("");
+        setRemoveCover(Boolean(editId));
+        if (coverInputRef.current) coverInputRef.current.value = "";
+    };
+
+    const resetEditor = () => {
+        setEditId(null);
+        setForm(EMPTY_FORM);
+        setCoverFile(null);
+        setCoverPreview("");
+        setRemoveCover(false);
+        if (coverInputRef.current) coverInputRef.current.value = "";
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
         setLoading(true);
 
         try {
-            if (editId) {
-                await api.patch(`books/${editId}/`, form);
+            let payload;
+            if (coverFile instanceof File) {
+                const data = new FormData();
+                data.append("title", form.title);
+                data.append("author", form.author);
+                data.append("description", form.description);
+                data.append("price", form.price);
+                data.append("published_date", form.published_date);
+                data.append("is_available", String(form.is_available));
+                data.append("image", coverFile);
+                payload = data;
             } else {
-                await api.post("books/", form);
+                payload = {
+                    ...form,
+                    ...(editId && removeCover ? { image: null } : {}),
+                };
             }
 
-            setForm(EMPTY_FORM);
-            setEditId(null);
+            if (editId) {
+                await api.patch(`books/${editId}/`, payload);
+            } else {
+                await api.post("books/", payload);
+            }
+
+            resetEditor();
             setShowForm(false);
             await getBooks();
         } catch (err) {
@@ -130,6 +191,9 @@ function Books() {
             published_date: book.published_date || "",
             is_available: Boolean(book.is_available),
         });
+        setCoverFile(null);
+        setCoverPreview(resolveMediaUrl(book.image || book.cover || book.cover_image));
+        setRemoveCover(false);
         setShowForm(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -160,8 +224,7 @@ function Books() {
     };
 
     const cancelEdit = () => {
-        setEditId(null);
-        setForm(EMPTY_FORM);
+        resetEditor();
         setShowForm(false);
     };
 
@@ -184,8 +247,7 @@ function Books() {
                                 if (showForm && !editId) {
                                     setShowForm(false);
                                 } else {
-                                    setEditId(null);
-                                    setForm(EMPTY_FORM);
+                                    resetEditor();
                                     setShowForm(true);
                                 }
                             }}
@@ -286,6 +348,50 @@ function Books() {
                                 onChange={handleChange}
                                 required
                             />
+                        </div>
+
+                        <div className="field book-editor-full">
+                            <label className="field-label">Book cover image</label>
+                            <div className="book-cover-upload-row">
+                                {coverPreview ? (
+                                    <img
+                                        src={coverPreview}
+                                        alt="Cover preview"
+                                        className="book-cover-preview"
+                                    />
+                                ) : (
+                                    <span className="book-cover-placeholder" aria-hidden="true">
+                                        <ImageIcon size={18} strokeWidth={1.5} />
+                                    </span>
+                                )}
+
+                                <div className="book-cover-upload-actions">
+                                    <label className="btn btn-secondary btn-sm profile-upload-btn">
+                                        <Upload size={14} strokeWidth={1.5} />
+                                        <span>
+                                            {coverFile ? coverFile.name : "Choose image"}
+                                        </span>
+                                        <input
+                                            ref={coverInputRef}
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={handleCoverChange}
+                                            hidden
+                                        />
+                                    </label>
+
+                                    {coverPreview && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-danger btn-sm"
+                                            onClick={handleClearCover}
+                                        >
+                                            <Trash2 size={14} strokeWidth={1.5} />
+                                            <span>Remove</span>
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
                         </div>
 
                         <div className="field book-editor-full">
@@ -391,11 +497,17 @@ function Books() {
                 </div>
             ) : (
                 <div className="books-grid">
-                    {books.map((book) => (
+                    {books.map((book, idx) => (
                         <article className="book-card" key={book.id}>
-                            <div>
+                            <div className="book-card-header">
+                                <BookCover
+                                    src={book.image || book.cover || book.cover_image}
+                                    title={book.title}
+                                    index={idx}
+                                    className="book-card-spine"
+                                />
                                 <div className="book-card-top">
-                                    <div>
+                                    <div style={{ minWidth: 0 }}>
                                         <h3 className="book-card-title">{book.title}</h3>
                                         <p className="book-card-author">{book.author}</p>
                                     </div>
@@ -496,11 +608,23 @@ function Books() {
                 >
                     <div className="detail-modal">
                         <div className="detail-modal-header">
-                            <div>
-                                <h2 id="book-detail-title" className="detail-modal-title">
-                                    {selected.title}
-                                </h2>
-                                <p className="detail-modal-subtitle">{selected.author}</p>
+                            <div className="detail-modal-title-row">
+                                <BookCover
+                                    src={
+                                        selected.image ||
+                                        selected.cover ||
+                                        selected.cover_image
+                                    }
+                                    title={selected.title}
+                                    index={0}
+                                    className="detail-modal-cover"
+                                />
+                                <div>
+                                    <h2 id="book-detail-title" className="detail-modal-title">
+                                        {selected.title}
+                                    </h2>
+                                    <p className="detail-modal-subtitle">{selected.author}</p>
+                                </div>
                             </div>
                             <button
                                 type="button"

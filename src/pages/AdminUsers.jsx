@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, Download, Loader2, Search } from "lucide-react";
+import { AlertCircle, CheckCircle2, Download, KeyRound, Loader2, Search, X } from "lucide-react";
 import api from "../services/api";
+import SetPasswordModal from "../components/SetPasswordModal";
+import { formatApiError } from "../utils/format";
 import "../styles/Admin.css";
 
 function AdminUsers() {
     const [users, setUsers] = useState([]);
     const [search, setSearch] = useState("");
     const [error, setError] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
+    const [selectedUser, setSelectedUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
     const getUsers = useCallback(async () => {
@@ -31,11 +35,20 @@ function AdminUsers() {
     const updateUser = async (id, data) => {
         try {
             setError("");
+            setSuccessMessage("");
             await api.patch(`users/admin/users/${id}/`, data);
             await getUsers();
-        } catch {
-            setError("Unable to update user");
+        } catch (err) {
+            setError(formatApiError(err, "Unable to update user"));
         }
+    };
+
+    const handlePasswordUpdated = (msg, targetUser) => {
+        setSelectedUser(null);
+        setError("");
+        setSuccessMessage(
+            targetUser?.username ? `${msg} (${targetUser.username})` : msg
+        );
     };
 
     useEffect(() => {
@@ -130,6 +143,23 @@ function AdminUsers() {
                         <AlertCircle size={16} strokeWidth={1.5} />
                         {error}
                     </span>
+                </div>
+            )}
+
+            {successMessage && (
+                <div className="banner banner-success" role="status">
+                    <span className="banner-content">
+                        <CheckCircle2 size={16} strokeWidth={1.5} />
+                        {successMessage}
+                    </span>
+                    <button
+                        type="button"
+                        className="banner-close-btn"
+                        onClick={() => setSuccessMessage("")}
+                        aria-label="Dismiss notification"
+                    >
+                        <X size={15} strokeWidth={1.75} />
+                    </button>
                 </div>
             )}
 
@@ -231,6 +261,18 @@ function AdminUsers() {
                                                         {u.is_active ? "Deactivate" : "Activate"}
                                                     </button>
 
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-secondary btn-sm"
+                                                        onClick={() => {
+                                                            setError("");
+                                                            setSelectedUser(u);
+                                                        }}
+                                                    >
+                                                        <KeyRound size={13} strokeWidth={1.75} />
+                                                        <span>Set password</span>
+                                                    </button>
+
                                                     <Link
                                                         to={`/admin/users/${u.id}`}
                                                         className="btn btn-ghost btn-sm"
@@ -247,6 +289,15 @@ function AdminUsers() {
                     </table>
                 </div>
             </div>
+
+            {selectedUser && (
+                <SetPasswordModal
+                    key={selectedUser.id}
+                    user={selectedUser}
+                    onClose={() => setSelectedUser(null)}
+                    onSuccess={handlePasswordUpdated}
+                />
+            )}
         </div>
     );
 }

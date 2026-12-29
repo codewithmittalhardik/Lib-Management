@@ -1,3 +1,15 @@
+function formatErrorObject(obj) {
+    if (!obj || typeof obj !== "object") return "";
+    const parts = Object.entries(obj)
+        .map(([key, value]) => {
+            const msg = Array.isArray(value) ? value.join(", ") : String(value ?? "");
+            if (!msg) return "";
+            return key === "non_field_errors" ? msg : `${key}: ${msg}`;
+        })
+        .filter(Boolean);
+    return parts.join(" · ");
+}
+
 export function formatApiError(err, fallback = "Request failed") {
     const data = err?.response?.data;
 
@@ -7,6 +19,13 @@ export function formatApiError(err, fallback = "Request failed") {
 
     if (typeof data === "string") {
         return data;
+    }
+
+    if (data.errors && typeof data.errors === "object") {
+        const formattedErrors = formatErrorObject(data.errors);
+        if (formattedErrors) {
+            return formattedErrors;
+        }
     }
 
     if (data.detail) {
@@ -22,12 +41,9 @@ export function formatApiError(err, fallback = "Request failed") {
     }
 
     if (typeof data === "object") {
-        const parts = Object.entries(data).map(([key, value]) => {
-            const msg = Array.isArray(value) ? value.join(", ") : String(value);
-            return key === "non_field_errors" ? msg : `${key}: ${msg}`;
-        });
-        if (parts.length > 0) {
-            return parts.join(" · ");
+        const formatted = formatErrorObject(data);
+        if (formatted) {
+            return formatted;
         }
     }
 

@@ -16,6 +16,8 @@ import {
     Users,
 } from "lucide-react";
 import api from "../services/api";
+import { saveAuthSession } from "../services/auth";
+import SocialAuthButtons from "../components/SocialAuthButtons";
 import "../styles/AuthPages.css";
 
 const SHOWCASE_MODES = {
@@ -94,9 +96,7 @@ function Login() {
                 password,
             });
 
-            localStorage.setItem("access", res.data.access);
-            localStorage.setItem("refresh", res.data.refresh);
-            localStorage.setItem("is_staff", res.data.is_staff);
+            saveAuthSession(res.data);
 
             navigate("/dashboard");
         } catch (err) {
@@ -315,6 +315,8 @@ function Login() {
                                 {!loading && <ArrowRight size={15} strokeWidth={2} />}
                             </button>
                         </form>
+
+                        <SocialAuthButtons onError={setError} disabled={loading} />
 
                         <div className="auth-links">
                             <span>

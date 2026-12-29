@@ -18,7 +18,7 @@ const refreshApi = axios.create({
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem("access");
 
-    if (token) {
+    if (token && !config.url?.includes("users/oauth/")) {
         config.headers.Authorization = `Bearer ${token}`;
     }
 
@@ -35,6 +35,7 @@ api.interceptors.response.use(
             err.response?.status === 401 &&
             !req._retry &&
             !req.url.includes("users/login/") &&
+            !req.url.includes("users/oauth/") &&
             !req.url.includes("users/token/refresh/")
         ) {
             req._retry = true;

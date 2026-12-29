@@ -10,6 +10,7 @@ import Profile from "./pages/Profile";
 import ChangePassword from "./pages/ChangePassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import OAuthCallback from "./pages/OAuthCallback";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
 import AdminUserDetails from "./pages/AdminUserDetails";
@@ -30,6 +31,14 @@ function App() {
                 <Route path="/register" element={<Register />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
+                <Route
+                    path="/accounts/google/login/callback"
+                    element={<OAuthCallback provider="google" />}
+                />
+                <Route
+                    path="/accounts/github/login/callback"
+                    element={<OAuthCallback provider="github" />}
+                />
 
                 {/* Protected Routes with Sidebar Shell */}
                 <Route element={<ProtectedRoute />}>

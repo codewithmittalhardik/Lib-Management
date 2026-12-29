@@ -15,6 +15,7 @@ import {
     User,
 } from "lucide-react";
 import api from "../services/api";
+import SocialAuthButtons from "../components/SocialAuthButtons";
 import { formatApiError } from "../utils/format";
 import "../styles/AuthPages.css";
 
@@ -390,6 +391,8 @@ function Register() {
                                 {!loading && <ArrowRight size={15} strokeWidth={2} />}
                             </button>
                         </form>
+
+                        <SocialAuthButtons onError={setError} disabled={loading} />
 
                         <div className="auth-links">
                             <span>

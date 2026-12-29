@@ -100,12 +100,24 @@ function Register() {
     return (
         <div className="auth-shell">
             <header className="auth-topbar">
-                <div className="brand-lockup">
+                <Link to="/" className="brand-lockup">
                     <span className="brand-mark" aria-hidden="true">
                         <Library size={16} strokeWidth={1.75} />
                     </span>
                     <span className="brand-name">Library Management</span>
-                </div>
+                </Link>
+
+                <Link
+                    to="/"
+                    style={{
+                        fontSize: "13px",
+                        fontWeight: 500,
+                        color: "var(--text-secondary)",
+                        textDecoration: "none",
+                    }}
+                >
+                    Back to home
+                </Link>
             </header>
 
             <main className="auth-center">

@@ -266,9 +266,9 @@ function Dashboard() {
                     centerLabel="Total Titles"
                     centerValue={total}
                     segments={[
-                        { label: "Available", value: available, color: "#587897" },
-                        { label: "Borrowed", value: unavailableCount, color: "#0ea5e9" },
-                        { label: "Returned Books", value: returnedLoans.length, color: "#6366f1" },
+                        { label: "Available", value: available, color: "#0f766e" },
+                        { label: "Borrowed", value: unavailableCount, color: "#2563eb" },
+                        { label: "Returned Books", value: returnedLoans.length, color: "#0ea5e9" },
                     ]}
                 />
             </section>

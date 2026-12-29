@@ -2,8 +2,8 @@
   display: flex;
   min-height: 100svh;
   background:
-    radial-gradient(640px 420px at 92% 6%, rgba(138, 167, 194, 0.18), transparent 65%),
-    radial-gradient(520px 360px at 26% 94%, rgba(88, 120, 151, 0.12), transparent 65%),
+    radial-gradient(640px 420px at 92% 6%, rgba(37, 99, 235, 0.12), transparent 65%),
+    radial-gradient(560px 380px at 22% 94%, rgba(20, 145, 135, 0.14), transparent 65%),
     var(--bg-page);
 }
 
@@ -47,9 +47,9 @@
   height: 32px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: linear-gradient(135deg, #4b6884, #293e52);
+  background: var(--accent-gradient);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(41, 62, 82, 0.22);
+  box-shadow: var(--accent-shadow);
 }
 
 .brand-name {

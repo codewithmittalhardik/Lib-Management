@@ -136,12 +136,12 @@
 .bar-fill {
   width: min(32px, 100%);
   border-radius: 8px 8px 2px 2px;
-  background: linear-gradient(180deg, #9fb8cf 0%, rgba(159, 184, 207, 0.22) 100%);
+  background: linear-gradient(180deg, #6ec4bd 0%, rgba(110, 196, 189, 0.24) 100%);
   transition: height 320ms var(--ease);
 }
 
 .bar-fill.is-peak {
-  background: linear-gradient(180deg, #587897 0%, rgba(88, 120, 151, 0.38) 100%);
+  background: linear-gradient(180deg, #2563eb 0%, rgba(37, 99, 235, 0.4) 100%);
 }
 
 .bar-label {

@@ -320,9 +320,9 @@ function AdminStats() {
                     centerLabel="Catalog & Borrows"
                     centerValue={total}
                     segments={[
-                        { label: "Available Books", value: available, color: "#587897" },
-                        { label: "Borrowed Books", value: borrowed, color: "#0ea5e9" },
-                        { label: "Returned Books", value: returned, color: "#6366f1" },
+                        { label: "Available Books", value: available, color: "#0f766e" },
+                        { label: "Borrowed Books", value: borrowed, color: "#2563eb" },
+                        { label: "Returned Books", value: returned, color: "#0ea5e9" },
                     ]}
                 />
             </div>

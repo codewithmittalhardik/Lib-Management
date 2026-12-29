@@ -48,11 +48,12 @@ export function formatPrice(value) {
 }
 
 function getApiOrigin() {
-    const raw = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/";
+    const raw = import.meta.env.VITE_API_URL || "";
+    if (!raw) return "";
     try {
         return new URL(raw).origin;
     } catch {
-        return "http://127.0.0.1:8000";
+        return raw.replace(/\/api\/?$/, "");
     }
 }
 
@@ -67,7 +68,8 @@ export function resolveMediaUrl(url) {
         return url;
     }
     const clean = url.startsWith("/") ? url : `/${url}`;
-    return `${getApiOrigin()}${clean}`;
+    const origin = getApiOrigin();
+    return origin ? `${origin}${clean}` : clean;
 }
 
 export function extractProfileIdentity(data) {

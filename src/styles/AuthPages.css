@@ -5,9 +5,9 @@
   flex-direction: column;
   overflow: hidden;
   background:
-    radial-gradient(680px 420px at 12% 16%, rgba(138, 167, 194, 0.28), transparent 65%),
-    radial-gradient(620px 420px at 88% 82%, rgba(88, 120, 151, 0.22), transparent 65%),
-    radial-gradient(460px 320px at 78% 12%, rgba(186, 208, 228, 0.26), transparent 65%),
+    radial-gradient(680px 420px at 12% 16%, rgba(20, 145, 135, 0.22), transparent 65%),
+    radial-gradient(620px 420px at 88% 82%, rgba(37, 99, 235, 0.18), transparent 65%),
+    radial-gradient(460px 320px at 78% 12%, rgba(56, 189, 248, 0.2), transparent 65%),
     var(--bg-page);
   padding: 20px 24px;
 }
@@ -37,9 +37,9 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #4b6884, #293e52);
+  background: var(--accent-gradient);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(41, 62, 82, 0.24);
+  box-shadow: var(--accent-shadow);
 }
 
 .auth-topbar .brand-name {
@@ -104,8 +104,8 @@
   align-self: flex-start;
   padding: 5px 12px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(88, 120, 151, 0.25);
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(15, 118, 110, 0.24);
   color: var(--accent-deep);
   font-size: 12px;
   font-weight: 600;
@@ -153,9 +153,9 @@
 }
 
 .showcase-tab.is-active {
-  background: var(--accent-gradient);
+  background: var(--btn-primary-bg);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(88, 120, 151, 0.26);
+  box-shadow: 0 4px 12px rgba(17, 25, 34, 0.2);
 }
 
 .showcase-feature-list {
@@ -181,15 +181,15 @@
 .showcase-feature-item:hover {
   transform: translateX(4px);
   background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(88, 120, 151, 0.28);
+  border-color: rgba(37, 99, 235, 0.26);
 }
 
 .showcase-feature-icon {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent-deep);
+  background: var(--cobalt-soft);
+  color: var(--cobalt-deep);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -228,7 +228,7 @@
   grid-template-columns: repeat(2, 1fr);
   padding: 4px;
   border-radius: var(--radius-pill);
-  background: rgba(246, 242, 237, 0.9);
+  background: rgba(237, 242, 244, 0.92);
   border: 1px solid var(--border);
   margin-bottom: 22px;
 }

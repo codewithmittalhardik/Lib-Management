@@ -3,11 +3,11 @@ import { AlertTriangle, ArrowRight } from "lucide-react";
 import BookCover from "./BookCover";
 
 const SPARK_COLORS = {
-    white: { stroke: "rgba(255,255,255,0.88)", fill: "rgba(255,255,255,0.2)" },
-    blue: { stroke: "#0ea5e9", fill: "rgba(14,165,233,0.14)" },
-    amber: { stroke: "#587897", fill: "rgba(88,120,151,0.14)" },
-    violet: { stroke: "#6366f1", fill: "rgba(99,102,241,0.14)" },
-    orange: { stroke: "#587897", fill: "rgba(88,120,151,0.14)" },
+    white: { stroke: "rgba(255,255,255,0.85)", fill: "rgba(255,255,255,0.18)" },
+    blue: { stroke: "#2563eb", fill: "rgba(37,99,235,0.14)" },
+    amber: { stroke: "#0f766e", fill: "rgba(15,118,110,0.14)" },
+    violet: { stroke: "#0284c7", fill: "rgba(2,132,199,0.14)" },
+    orange: { stroke: "#0f766e", fill: "rgba(15,118,110,0.14)" },
 };
 
 function buildSparkPath(values) {

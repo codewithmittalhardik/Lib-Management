@@ -2,11 +2,11 @@ import { useState } from "react";
 import { resolveMediaUrl } from "../utils/format";
 
 const COVER_GRADIENTS = [
-    "linear-gradient(135deg, #6e8ca8, #486784)",
+    "linear-gradient(135deg, #149187, #0d635c)",
+    "linear-gradient(135deg, #3b82f6, #1d4ed8)",
     "linear-gradient(135deg, #0ea5e9, #0284c7)",
-    "linear-gradient(135deg, #6366f1, #4f46e5)",
-    "linear-gradient(135deg, #10b981, #059669)",
-    "linear-gradient(135deg, #64748b, #475569)",
+    "linear-gradient(135deg, #111922, #334155)",
+    "linear-gradient(135deg, #0f766e, #155e75)",
 ];
 
 function BookCover({

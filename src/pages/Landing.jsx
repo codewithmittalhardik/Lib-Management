@@ -104,9 +104,6 @@ function Landing() {
                     </nav>
 
                     <Link to="/" className="landing-brand">
-                        <span className="landing-brand-dot" aria-hidden="true">
-                            <Library size={14} strokeWidth={1.75} />
-                        </span>
                         <span>Library Management</span>
                     </Link>
 

@@ -20,7 +20,7 @@
   pointer-events: auto;
   max-width: 1280px;
   margin: 0 auto;
-  height: 58px;
+  height: 62px;
   padding: 0 12px 0 20px;
   border-radius: 9999px;
   display: grid;
@@ -72,6 +72,15 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 10px rgba(13, 99, 92, 0.24);
+}
+
+.landing-nav .landing-brand {
+  gap: 0;
+  font-family: "Dancing Script", cursive;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .landing-nav-actions {
@@ -162,6 +171,18 @@
 
   .landing-nav-links {
     display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .landing-nav {
+    height: 58px;
+    padding: 0 8px 0 12px;
+  }
+
+  .landing-nav .landing-brand {
+    gap: 0;
+    font-size: 19px;
   }
 }
 
